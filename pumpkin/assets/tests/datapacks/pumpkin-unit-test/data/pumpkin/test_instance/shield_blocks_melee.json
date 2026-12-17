@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "structure": "minecraft:empty",
+  "function": "pumpkin:shield_blocks_melee",
+  "max_ticks": 140,
+  "setup_ticks": 0
+}

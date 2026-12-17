@@ -1,0 +1,6 @@
+{
+  "commands.luxurious.version": "Luxurious %s\n",
+  "commands.luxurious.minecraft_version": "(Minecraft %s, Protocol %s)\n",
+  "commands.luxurious.version.hover": "Cliquez pour copier la version",
+  "commands.luxurious.minecraft_version.hover": "Cliquez pour copier la version de Minecraft"
+}

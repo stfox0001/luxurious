@@ -1,0 +1,6 @@
+{
+    "commands.luxurious.version": "Luxurious %s\n",
+    "commands.luxurious.minecraft_version": "(Minecraft %1$s, Protokoll %2$s)\n",
+    "commands.luxurious.version.hover": "Drück hier, üm de Version to koperen.",
+    "commands.luxurious.minecraft_version.hover": "Drück hier, üm de Minecraft-Version to koperen."
+}

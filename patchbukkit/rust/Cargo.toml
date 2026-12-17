@@ -1,0 +1,77 @@
+[package]
+name = "patchbukkit"
+version = "0.2.2"
+edition = "2024"
+authors = ["PumpkinMC Contributors"]
+description = "Compatibility layer for running Bukkit, Spigot, and Paper plugins on Pumpkin"
+
+build = "build/main.rs"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+wit-bindgen = { version = "0.64.0", default-features = false, features = ["macros", "async"] }
+
+tokio = { version = "1", features = ["rt-multi-thread", "sync", "time", "macros"] }
+tracing = { version = "0.1.44", default-features = false, features = ["std", "attributes"] }
+jni = { version = "0.22.4", features = ["invocation"] }
+# debug-embed: debug builds carry the jassets too (luxurious embeds debug builds of this library)
+rust-embed = { version = "8.13.0", features = ["interpolate-folder-path", "debug-embed"] }
+walkdir = "2"
+
+anyhow = "1.0"
+uuid = { version = "1.29.0", features = ["v4"] }
+
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+rand = { version = "0.10.3", default-features = false, features = ["std", "std_rng", "thread_rng"] }
+prost = "0.14"
+time = { version = "0.3", default-features = false, features = ["std", "formatting", "parsing"] }
+
+toml = { version = "1.1", default-features = false, features = ["parse", "display", "serde"] }
+ureq = { version = "3", features = ["json"] }
+sha2 = { version = "=0.11.0", default-features = false, features = ["oid"] }
+
+[dev-dependencies]
+pumpkin = { path = "../../pumpkin/crates/pumpkin-core", package = "pumpkin-core" }
+pumpkin-config = { path = "../../pumpkin/crates/pumpkin-config", package = "pumpkin-config" }
+pumpkin-data = { path = "../../pumpkin/crates/pumpkin-data", package = "pumpkin-data" }
+pumpkin-protocol = { path = "../../pumpkin/crates/pumpkin-protocol", package = "pumpkin-protocol" }
+pumpkin-util = { path = "../../pumpkin/crates/pumpkin-util", package = "pumpkin-util" }
+pumpkin-wasm-host = { path = "../../pumpkin/crates/pumpkin-wasm-host", package = "pumpkin-wasm-host", features = ["v0_2"] }
+tempfile = "3"
+arc-swap = "1.9"
+tracing-subscriber = { version = "0.3.23", default-features = false, features = [
+    "env-filter",
+    "fmt",
+    "ansi",
+    "time",
+    "std",
+] }
+
+[build-dependencies]
+env_logger = "0.11.11"
+log = "0.4"
+prost-build = "0.14"
+protoc-bin-vendored = "3"
+glob = "0.3.4"
+
+[profile.dev]
+debug = false
+
+[profile.release]
+lto = false
+codegen-units = 16
+
+[lints.clippy]
+# Groups
+all = { level = "deny", priority = -1 }
+# nursery = { level = "deny", priority = -1 }
+# pedantic = { level = "deny", priority = -1 }
+# cargo = { level = "deny", priority = -1 }
+
+multiple_crate_versions = "allow"
+unnecessary_fallible_conversions = "allow"
+not_unsafe_ptr_arg_deref = "allow" # Not sure about this one

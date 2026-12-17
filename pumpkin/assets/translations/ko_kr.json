@@ -1,0 +1,6 @@
+{
+  "commands.luxurious.version": "Luxurious %s\n",
+  "commands.luxurious.minecraft_version": "(마인크래프트 %s, 프로토콜 %s)\n",
+  "commands.luxurious.version.hover": "클릭하여 버전 복사",
+  "commands.luxurious.minecraft_version.hover": "클릭하여 마인크래프트 버전 복사"
+}

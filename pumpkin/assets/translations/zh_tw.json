@@ -1,0 +1,6 @@
+{
+    "commands.luxurious.version": "Luxurious %s\n",
+    "commands.luxurious.minecraft_version": "(Minecraft %s，通訊協定 %s)\n",
+    "commands.luxurious.version.hover": "點擊以複製版本資訊",
+    "commands.luxurious.minecraft_version.hover": "點擊以複製 Minecraft 版本"
+}

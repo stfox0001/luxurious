@@ -1,0 +1,28 @@
+[package]
+name = "pumpkin-native-wit"
+version.workspace = true
+description = "Native cdylib host runtime for WIT plugins in Pumpkin."
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[lib]
+doctest = false
+
+[features]
+# Measurement builds: count native WIT import calls (S0/S5 host-op frequency table).
+host-op-stats = []
+
+[dependencies]
+libloading.workspace = true
+object.workspace = true
+pumpkin-native-wit-macro.workspace = true
+pumpkin-plugin-runtime.workspace = true
+tokio = { workspace = true, features = ["rt", "rt-multi-thread", "time"] }
+tracing.workspace = true
+wasmtime.workspace = true
+wit-component.workspace = true
+wit-parser.workspace = true
+
+[lints]
+workspace = true

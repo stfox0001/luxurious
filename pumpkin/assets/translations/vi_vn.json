@@ -1,0 +1,6 @@
+{
+    "commands.luxurious.version": "Luxurious %s\n",
+    "commands.luxurious.minecraft_version": "(Minecraft %1$s, Giao thức %2$s)\n",
+    "commands.luxurious.version.hover": "Click để sao chép phiên bản",
+    "commands.luxurious.minecraft_version.hover": "Click để sao chép phiên bản Minecraft"
+}

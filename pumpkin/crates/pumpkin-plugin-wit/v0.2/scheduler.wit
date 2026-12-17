@@ -1,0 +1,57 @@
+/// Provides functionality to schedule tasks to be executed later on the server.
+interface scheduler {
+    use uuid.{uuid};
+
+    /// Schedules a task to be executed once after the specified number of ticks.
+    ///
+    /// * `handler-id`: The unique ID of the handler to call when the task executes.
+    /// * `delay-ticks`: The number of game ticks to wait before execution (20 ticks = 1 second).
+    ///
+    /// Returns a unique task ID that can be used to cancel the task.
+    schedule-delayed-task: func(handler-id: u32, delay-ticks: u64) -> u32;
+
+    /// Schedules a task to be executed repeatedly.
+    ///
+    /// * `handler-id`: The unique ID of the handler to call when the task executes.
+    /// * `delay-ticks`: The number of game ticks to wait before the first execution.
+    /// * `period-ticks`: The number of game ticks between subsequent executions.
+    ///
+    /// Returns a unique task ID that can be used to cancel the task.
+    schedule-repeating-task: func(handler-id: u32, delay-ticks: u64, period-ticks: u64) -> u32;
+
+    /// Cancels a scheduled task if it hasn't finished yet.
+    ///
+    /// * `task-id`: The ID of the task to cancel.
+    cancel-task: func(task-id: u32);
+
+    /// Folia API phase 2 (Luxurious `regions` mode). Asks the region that owns chunk
+    /// (`chunk-x`, `chunk-z`) of world `world-id` to call this plugin's `handle-task(task-id)`:
+    /// `delay-ticks` 0 at the owner's next tick start (Folia's `RegionScheduler.execute`),
+    /// d >= 1 in the owner's d-th scheduler tick (`runDelayed(d)`, counted as Folia counts it).
+    /// The call is a core root: the plugin may touch any region. The id space is the plugin's
+    /// own, as for `schedule-delayed-task`. If the world goes away before the task runs, the
+    /// host calls `handle-task(task-id + 2^31)` instead (release the task; ids stay below 2^31).
+    ///
+    /// Returns none when the server runs without regions (`global`): the plugin uses its own
+    /// scheduler from now on. Some(false): this world runs without regions or is unknown; the
+    /// plugin uses its own scheduler for this task. Some(true): queued.
+    region-schedule: func(world-id: uuid, chunk-x: s32, chunk-z: s32, task-id: u32, delay-ticks: u64) -> option<bool>;
+
+    /// Asks the region that owns entity `entity-id` to call `handle-task(task-id)` at the
+    /// `max(1, delay-ticks)`-th tick of the entity's scheduler (Paper's `EntityScheduler`),
+    /// following the entity across regions and worlds. If Pumpkin removes the entity first
+    /// (not for a dimension change; a player when leaving), `handle-task(retired-task-id)` is
+    /// called instead (0: nothing). Exactly one of the two is called.
+    ///
+    /// Returns none when the server runs without regions, some(false) if there is no such live
+    /// entity, its scheduler retired or its world runs without regions, some(true) when queued.
+    entity-schedule: func(entity-id: uuid, task-id: u32, retired-task-id: u32, delay-ticks: u64) -> option<bool>;
+
+    /// Folia's `isOwnedByCurrentRegion` for a chunk box of a world: whether the region that runs
+    /// the calling code owns all of it. None without regions (the server or this world).
+    is-owned-by-current-region: func(world-id: uuid, min-chunk-x: s32, min-chunk-z: s32, max-chunk-x: s32, max-chunk-z: s32) -> option<bool>;
+
+    /// Folia's `isOwnedByCurrentRegion` for an entity. None without regions or without such a
+    /// live entity.
+    is-entity-owned-by-current-region: func(entity-id: uuid) -> option<bool>;
+}

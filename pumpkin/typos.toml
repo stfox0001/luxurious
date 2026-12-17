@@ -1,0 +1,19 @@
+[files]
+extend-exclude = ["assets/", "crates/pumpkin-data/src/generated"]
+
+[default.extend-words]
+handled = "handled"
+received = "received"
+ba = "ba"
+fo = "fo"
+undescore = "undescore"
+replaceables = "replaceables"
+convertable = "convertable"
+
+[default.extend-identifiers]
+# Vanilla method names
+areMergable = "areMergable"
+isMergable = "isMergable"
+# Generated identifier for vanilla's `commands.test.error.non_existant_test` key.
+COMMANDS_TEST_ERROR_NON_EXISTANT_TEST = "COMMANDS_TEST_ERROR_NON_EXISTANT_TEST"
+combineWithNeigbour = "combineWithNeigbour"

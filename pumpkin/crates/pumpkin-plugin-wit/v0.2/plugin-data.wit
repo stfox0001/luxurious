@@ -1,0 +1,130 @@
+/// What Bukkit plugins see of saved data, in the form of Paper, and which entities come and go.
+interface plugin-data {
+    use uuid.{uuid};
+
+    /// Gets the absolute path of the world folder, where the data of the players is as well.
+    get-save-folder: func() -> string;
+
+    record chunk-position {
+        %world: uuid,
+        x: s32,
+        z: s32,
+    }
+
+    variant holder {
+        /// An entity or an online player.
+        entity(uuid),
+        /// A loaded chunk.
+        chunk(chunk-position),
+        %world(uuid),
+    }
+
+    /// Gets the persistent data of a holder as an unnamed NBT compound, or none if the holder is not loaded.
+    get: func(holder: holder) -> option<list<u8>>;
+
+    /// Changes the persistent data of a holder: clears it if asked, removes the keys, then sets the
+    /// entries of the unnamed NBT compound. Returns false if the holder is not loaded.
+    update: func(holder: holder, clear: bool, removed: list<string>, entries: list<u8>) -> bool;
+
+    /// Changes the persistent data of an entity as `update` does, after it was unloaded with a chunk.
+    /// Returns false if the entity is not saved in the chunk, or loaded again.
+    update-unloaded: async func(entity: uuid, chunk: chunk-position, clear: bool, removed: list<string>, entries: list<u8>) -> bool;
+
+    record added-entity {
+        uuid: uuid,
+        id: s32,
+        /// What would be saved of the entity, as an unnamed NBT compound.
+        nbt: list<u8>,
+    }
+
+    record chunk-entities {
+        x: s32,
+        z: s32,
+        entities: list<uuid>,
+    }
+
+    variant entity-change {
+        added(added-entity),
+        removed(uuid),
+        /// The saved entities of a chunk are in the world now. They were also added.
+        loaded(chunk-entities),
+        /// The entities are saved in the chunk, and not in the world any more.
+        unloaded(chunk-entities),
+    }
+
+    record entity-changes {
+        changes: list<entity-change>,
+        /// The position to ask from the next time.
+        next: u64,
+        /// The changes are all entities of the world, because nobody asked before or too long ago.
+        restarted: bool,
+    }
+
+    /// Gets which entities came and went in a world since a position, or none if there is no such world.
+    get-entity-changes: func(%world: uuid, since: option<u64>) -> option<entity-changes>;
+
+    /// Gets a statistic of an online player by its names, such as `minecraft:mined` and `minecraft:stone`.
+    get-named-statistic: func(player: uuid, kind: string, name: string) -> option<s32>;
+
+    /// Returns false if the player is not online or there is no such statistic.
+    set-named-statistic: func(player: uuid, kind: string, name: string, value: s32) -> bool;
+
+    /// Gets the keys of the recipes that an online player has unlocked.
+    get-known-recipes: func(player: uuid) -> option<list<string>>;
+
+    /// Unlocks recipes for an online player. Returns how many the player did not have yet.
+    award-recipes: async func(player: uuid, recipes: list<string>) -> u32;
+
+    /// Takes recipes from an online player. Returns how many the player had.
+    reset-recipes: async func(player: uuid, recipes: list<string>) -> u32;
+
+    /// Finds the nearest of these structures. The radius is in regions of the structure, the position
+    /// is the one that `/locate` gives.
+    locate-structure: async func(%world: uuid, structures: list<string>, origin: tuple<s32, s32, s32>, radius: s32) -> option<tuple<string, s32, s32, s32>>;
+
+    /// Finds the nearest of these biomes. The radius and the steps are in blocks.
+    locate-biome: async func(%world: uuid, biomes: list<string>, origin: tuple<s32, s32, s32>, radius: s32, horizontal-step: s32, vertical-step: s32) -> option<tuple<string, s32, s32, s32>>;
+
+    /// Draws the water of the unexplored area on a map, like on an explorer map.
+    render-biome-preview: async func(map-id: s32);
+
+    /// The state of a fishing hook, with the names of Paper's `FishHook`.
+    record fishing-hook {
+        min-wait-time: s32,
+        max-wait-time: s32,
+        min-lure-time: s32,
+        max-lure-time: s32,
+        min-lure-angle: f32,
+        max-lure-angle: f32,
+        sky-influenced: bool,
+        rain-influenced: bool,
+        apply-lure: bool,
+        wait-time: s32,
+        time-until-bite: s32,
+        fish-angle: f32,
+        hooked-entity: option<uuid>,
+    }
+
+    record fishing-hook-info {
+        hook: fishing-hook,
+        /// 0 in the air, 1 in an entity, 2 in the water.
+        state: u8,
+        lure-speed: s32,
+        out-of-water-time: s32,
+    }
+
+    get-fishing-hook: func(hook: uuid) -> option<fishing-hook-info>;
+
+    /// Returns false if there is no such hook.
+    set-fishing-hook: async func(hook: uuid, data: fishing-hook) -> bool;
+
+    /// Pulls the entity on the hook to the angler. Returns false if there is none.
+    pull-hooked-entity: async func(hook: uuid) -> bool;
+
+    /// Reels in the hook with the fishing rod in a hand of its owner. Returns the damage for the rod.
+    retrieve-fishing-hook: async func(hook: uuid, off-hand: bool) -> s32;
+
+    /// Gets the criteria of an advancement that an online player has, with the time in milliseconds since 1970 at
+    /// which each was awarded. Returns none if the player is not online or there is no such advancement.
+    get-awarded-criteria: func(player: uuid, advancement: string) -> option<list<tuple<string, u64>>>;
+}

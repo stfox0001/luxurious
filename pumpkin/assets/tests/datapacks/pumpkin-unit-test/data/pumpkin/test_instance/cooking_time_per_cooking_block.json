@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "structure": "minecraft:empty",
+  "function": "pumpkin:cooking_time_per_cooking_block",
+  "max_ticks": 250,
+  "setup_ticks": 0
+}

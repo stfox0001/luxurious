@@ -1,0 +1,91 @@
+# Stamp audit list (FINAL §5 S10), checked by server/regions/stamp_audit.rs
+# (`every_clock_stamp_is_audited`).
+#
+# <path from src/> <field | fn:setter | types::MEMORY> <class> [witness]  # note
+#
+# rebase   moved by the entity's TickStamps rebase (entity/stamps.rs `rebase_entity`); the
+#          witness is the shift code. Saved ones are written as world-clock values (S10).
+# be_shift moved by BlockEntity::shift_stamps on a merge (and on load into a lagging region).
+# world    a world-clock value by design.
+# local    used within the tick, or not a stamp (a false hit of the scan).
+# counter  a tick count or a duration, not a game time.
+# deferred a stamp the rebase cannot reach yet (impl_S10.md "Deferred").
+
+# Block entities (BE shift list)
+block/entities/hopper.rs ticked_game_time be_shift shift_stamp_atomic_keep_zero(&self.ticked_game_time, delta)  # 0 (never ticked) stays
+block/entities/piston.rs last_ticked be_shift shift_stamp_atomic(&self.last_ticked, delta)
+block/entities/bell.rs last_ring_timestamp be_shift shift_stamp_cell(&self.last_ring_timestamp, delta)
+block/entities/bell.rs types::HEARD_BELL_TIME rebase types::HEARD_BELL_TIME.id()  # a villager's memory
+block/entities/conduit.rs next_ambient_sound_activation be_shift shift_stamp_atomic(&self.next_ambient_sound_activation, delta)
+block/entities/trial_spawner.rs cooldown_ends_at be_shift [&mut data.cooldown_ends_at, &mut data.next_mob_spawns_at]
+block/entities/trial_spawner.rs next_mob_spawns_at be_shift [&mut data.cooldown_ends_at, &mut data.next_mob_spawns_at]
+block/entities/vault.rs state_updating_resumes_at be_shift shift_stamp(&mut data.state_updating_resumes_at, delta)
+block/entities/vault.rs last_insert_fail_timestamp be_shift shift_stamp(&mut data.last_insert_fail_timestamp, delta)
+block/entities/vault.rs fn:set_display_item local  # picks the shown item with the game time as random input
+block/entities/vault.rs fn:set_vault_state local  # the state change itself; the resume stamp is listed above
+world/vibration.rs fn:add_candidate rebase .rebase(delta); } fn stamps_to_world  # VibrationData::rebase: allay (entity) and sculk sensor/shrieker (BE)
+
+# Entities: base, living, mob
+entity/mod.rs piston_deltas rebase .store((clock::shifted(last, delta), deltas))
+entity/living.rs last_damage_stamp rebase shift_stamp_atomic(&self.last_damage_stamp, delta)
+entity/living.rs fn:record_damage rebase shift_stamp(&mut entry.timestamp, delta)  # CombatTracker::rebase
+entity/mob/neutral.rs anger_end_time rebase fn rebase_anger(&self, delta: i64)
+entity/mob/neutral.rs fn:set_anger_end_time rebase fn rebase_anger(&self, delta: i64)
+entity/mob/neutral.rs fn:start_persistent_anger_timer_at rebase fn rebase_anger(&self, delta: i64)
+entity/ai/goal/melee_attack.rs last_update_time rebase shift_stamp(&mut self.last_update_time, delta)
+entity/ai/pathfinder/mod.rs time_last_recompute rebase shifted_u64(self.time_last_recompute, delta)
+entity/ai/pathfinder/mod.rs last_timeout_check rebase shifted_u64(self.last_timeout_check, delta)
+entity/ai/pathfinder/mod.rs timeout_timer counter  # elapsed ticks, accumulated from a difference
+
+# Brain (Brain::rebase_stamps)
+entity/ai/brain/behavior/timed.rs fn:start_at rebase shift_stamp(&mut self.end_timestamp, delta)
+entity/ai/brain/behavior/do_nothing.rs end_timestamp rebase shift_stamp(&mut self.end_timestamp, delta)
+entity/ai/brain/behavior/animal_make_love.rs spawn_child_at_time rebase shift_stamp(&mut self.spawn_child_at_time, delta)
+entity/ai/brain/behavior/interact/give_gift_to_hero.rs time_since_start rebase shift_stamp(&mut self.time_since_start, delta)
+entity/ai/brain/behavior/interact/villager_make_love.rs birth_timestamp rebase shift_stamp(&mut self.birth_timestamp, delta)
+entity/ai/brain/behavior/long_jump.rs prepare_jump_start rebase shift_stamp(&mut self.prepare_jump_start, delta)
+entity/ai/brain/behavior/rest/sleep_in_bed.rs next_ok_start_time rebase shift_stamp(&mut self.next_ok_start_time, delta)
+entity/ai/brain/behavior/work/harvest_farmland.rs next_ok_start_time rebase shift_stamp(&mut self.next_ok_start_time, delta)
+entity/ai/brain/behavior/work/use_bonemeal.rs next_work_cycle_time rebase shift_stamp(&mut self.next_work_cycle_time, delta)
+entity/ai/brain/behavior/work/work_at_poi.rs last_check rebase shift_stamp(&mut self.last_check, delta)
+entity/ai/brain/sensing/nearest_bed.rs last_update rebase shift_stamp(&mut self.last_update, delta)
+entity/ai/brain/behavior/job_site/acquire_poi.rs fn:mark_attempt deferred  # retry times live in a OneShot closure's captured map
+entity/ai/brain/behavior/job_site/acquire_poi.rs next_scheduled_attempt_timestamp deferred  # same closure
+entity/ai/brain/behavior/job_site/acquire_poi.rs previous_attempt_timestamp deferred  # same closure
+entity/ai/brain/behavior/move_to_target_sink.rs types::CANT_REACH_WALK_TARGET_SINCE rebase types::CANT_REACH_WALK_TARGET_SINCE.id()
+entity/ai/brain/behavior/poi_walk/set_walk_target_from_block_memory.rs types::CANT_REACH_WALK_TARGET_SINCE rebase types::CANT_REACH_WALK_TARGET_SINCE.id()
+entity/ai/brain/behavior/rest/sleep_in_bed.rs types::LAST_SLEPT rebase types::LAST_SLEPT.id()
+entity/ai/brain/behavior/rest/wake_up.rs types::LAST_WOKEN rebase types::LAST_WOKEN.id()
+entity/passive/villager/sleep.rs types::LAST_WOKEN rebase types::LAST_WOKEN.id()
+entity/ai/brain/behavior/work/work_at_poi.rs types::LAST_WORKED_AT_POI rebase types::LAST_WORKED_AT_POI.id()
+
+# Entity types (EntityBase::rebase_own_stamps / Mob::mob_rebase_stamps)
+entity/passive/bee/goals.rs last_validate_tick rebase shift_stamp(&mut self.last_validate_tick, delta)
+entity/passive/bee/goals.rs unreachable_flowers rebase for until in self.unreachable_flowers.values_mut()
+entity/mob/raider.rs temp_cache rebase for until in self.unreachable_banner_cache.values_mut()  # becomes unreachable_banner_cache (ObtainRaidLeaderBannerGoal)
+entity/passive/camel.rs fn:reset_last_pose_change_tick rebase self.reset_last_pose_change_tick(shift_pose_tick(tick, delta))
+entity/passive/camel.rs fn:reset_last_pose_change_tick_to_full_stand rebase self.reset_last_pose_change_tick(shift_pose_tick(tick, delta))
+entity/passive/copper_golem.rs next_weathering_tick rebase .store(crate::server::regions::clock::shifted(next, delta), Ordering::Relaxed)
+entity/passive/villager/mod.rs last_restock_time rebase [&self.last_restock_time, &self.last_gossip_decay_time]  # last_gossip_share_time: shift_stamp_atomic_keep_zero (0 = never shared)
+entity/decoration/armor_stand.rs last_hit_time rebase shift_stamp_atomic(&self.last_hit_time, delta)
+entity/interaction.rs timestamp rebase shift_stamp(&mut action.timestamp, delta)
+entity/vehicle/minecart/command_block.rs last_execution rebase shift_stamp_atomic(&self.last_execution, delta)
+entity/player.rs own_motion_age rebase shift_stamp_cell(&client.own_motion_age, delta)
+entity/player/shoulders.rs mounted_at rebase shift_stamp(&mut self.mounted_at, delta)
+
+# Not stamps
+entity/projectile/fishing_bobber.rs fn:add_raw local  # random seed from uuid ^ game time
+entity/projectile/fishing_bobber.rs velocity local  # same seed
+entity/projectile/fishing_bobber.rs y local  # same seed
+world/map.rs color local  # decoration rotation computed from the time at once
+world/map.rs decorations local  # same
+world/map.rs fn:add_banner_decoration local  # same
+world/map.rs fn:add_decoration local  # same
+world/map.rs fn:add_frame_decoration local  # same
+world/map.rs icons local  # same
+world/map.rs rotation local  # same
+world/time.rs game_time world  # the world clock itself (CUpdateTime)
+world/region_tick.rs game_time world  # a free region's client time sync (CUpdateTime, S9): sent, not stored
+world/region_tick.rs rt local  # the region's time in the time-sync test record (cfg(test), S9), not stored
+world/time.rs world_age world  # the world clock itself
+server/regions/stats.rs rt local  # the region time shown by /regions (S11), a report value, not a stamp

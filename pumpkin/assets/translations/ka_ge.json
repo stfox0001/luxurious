@@ -1,0 +1,6 @@
+{
+    "commands.luxurious.version": "Luxurious %s\n",
+    "commands.luxurious.minecraft_version": "(Minecraft %s, პროტოკოლი %s)\n",
+    "commands.luxurious.version.hover": "დააჭირე, რომ დააკოპირო ვერსია",
+    "commands.luxurious.minecraft_version.hover": "დააჭირე, რომ დააკოპირო Minecraft ვერსია"
+}

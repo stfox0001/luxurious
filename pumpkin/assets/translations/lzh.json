@@ -1,0 +1,6 @@
+{
+  "commands.luxurious.version": "Luxurious %s\n",
+  "commands.luxurious.minecraft_version": "(創世神 %s，規約 %s)\n",
+  "commands.luxurious.version.hover": "擊以謄錄版本",
+  "commands.luxurious.minecraft_version.hover": "擊以謄錄創世神版本"
+}
